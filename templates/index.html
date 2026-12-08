@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Happy Birthday {{ cfg.name }}</title>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<section id="start" class="screen on">
+  <div class="hud">
+    <span class="row"><canvas data-sprite="coin" data-s="5"></canvas><canvas data-sprite="coin" data-s="5"></canvas><canvas data-sprite="coin" data-s="5"></canvas></span>
+    <div class="hs">DAYS TO GO<b id="score">00</b></div>
+    <span class="row"><canvas data-sprite="heart" data-s="5"></canvas><canvas data-sprite="heart" data-s="5"></canvas><canvas data-sprite="heart" data-s="5"></canvas></span>
+  </div>
+  <h1>HAPPY<br>BIRTHDAY</h1>
+  <p class="player">PLAYER 1: {{ cfg.name }}</p>
+  <button id="go" class="btn blink">START</button>
+</section>
+
+<section id="home" class="screen">
+  <nav id="icons">
+    <button class="ic" data-open="count"><canvas data-sprite="coin" data-s="5"></canvas>Countdown</button>
+    <button class="ic" data-open="gal"><canvas data-sprite="hero" data-s="4"></canvas>Photos</button>
+    <button class="ic" data-open="sec"><canvas data-sprite="cake" data-s="3"></canvas>Secret</button>
+    <button class="ic" data-open="let"><canvas data-sprite="heart" data-s="5"></canvas>Letter</button>
+  </nav>
+
+  <main id="desk">
+    <article class="win" id="w-count" hidden>
+      <header>Countdown<button class="x" aria-label="Close">_</button></header>
+      <div class="body"><p>Next level in:</p><div id="cd"></div></div>
+    </article>
+
+    <article class="win wide" id="w-gal" hidden>
+      <header>Photos<button class="x" aria-label="Close">_</button></header>
+   <div class="body gal">
+  {% for p in photos %}
+    {% if p.lower().endswith(('.mp4', '.webm', '.mov')) %}
+      <video src="{{ url_for('static', filename='photos/' + p) }}" controls playsinline preload="metadata" aria-label="Video {{ loop.index }}"></video>
+    {% else %}
+      <img src="{{ url_for('static', filename='photos/' + p) }}" alt="Photo {{ loop.index }}" loading="lazy">
+    {% endif %}
+  {% endfor %}
+  {% for v in videos %}
+    <iframe src="{{ v }}" title="Video {{ loop.index }}" allowfullscreen loading="lazy"></iframe>
+  {% endfor %}
+  {% if not photos and not videos %}
+    <p class="empty">No photos yet. Add pictures or videos to static/photos and refresh.</p>
+  {% endif %}
+</div>
+      </div>
+    </article>
+
+    <article class="win" id="w-sec" hidden>
+      <header>Secret<button class="x" aria-label="Close">_</button></header>
+      <div class="body">
+        <form id="lock">
+          <p>Enter the secret code:</p>
+          <input id="pw" type="password" autocomplete="off" aria-label="Secret code">
+          <button class="btn sm">UNLOCK</button>
+          <p class="dim">Hint: {{ cfg.hint }}</p>
+          <p id="err" role="alert"></p>
+        </form>
+        <div id="prize" hidden><canvas data-sprite="cake" data-s="10"></canvas><p id="msg"></p></div>
+      </div>
+    </article>
+
+    <article class="win wide" id="w-let" hidden>
+      <header>Letter<button class="x" aria-label="Close">_</button></header>
+      <div class="body"><p id="letter" title="Click to skip"></p></div>
+    </article>
+  </main>
+
+  <div id="walk">
+    <canvas id="hero" aria-label="Your pixel character. Use arrow keys to walk."></canvas>
+    <div class="pads"><button class="btn sm pad" data-k="ArrowLeft" aria-label="Walk left">&lt;</button><button class="btn sm pad" data-k="ArrowRight" aria-label="Walk right">&gt;</button></div>
+  </div>
+
+  <footer id="bar">
+    <button class="task" data-open="count">Countdown</button>
+    <button class="task" data-open="gal">Photos</button>
+    <button class="task" data-open="sec">Secret</button>
+    <button class="task" data-open="let">Letter</button>
+    <button class="task right" id="snd">Sound: on</button>
+  </footer>
+</section>
+
+<div id="lb" hidden><img alt="Enlarged photo"></div>
+<script id="cfg" type="application/json">{{ cfg|tojson }}</script>
+<script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>
